@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 const root=document.getElementById('room');
 const scene=new THREE.Scene();scene.background=new THREE.Color('#151321');scene.fog=new THREE.Fog('#151321',18,34);
-const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,90);camera.position.set(-.7,2.65,4.1);camera.lookAt(0,1.8,-.5);
+const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,90);camera.position.set(-1.6,2.65,4.1);camera.lookAt(0,1.8,-.5);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight('#b7a9df','#51404d',1.25));const dusk=new THREE.DirectionalLight('#aaa0d0',1.25);dusk.position.set(-5,7,5);dusk.castShadow=true;dusk.shadow.mapSize.set(1024,1024);dusk.shadow.camera.left=-8;dusk.shadow.camera.right=8;dusk.shadow.camera.top=9;dusk.shadow.camera.bottom=-6;scene.add(dusk);const windowGlow=new THREE.PointLight('#af82fa',18,13,2);windowGlow.position.set(-4.4,3.9,-1.2);scene.add(windowGlow);const deskLampGlow=new THREE.PointLight('#e5a9ff',15,9,2);deskLampGlow.position.set(2,3,-.4);scene.add(deskLampGlow);
 function mat(color,roughness=.75,metalness=0,extra={}){return new THREE.MeshStandardMaterial({color,roughness,metalness,...extra})}
@@ -86,7 +86,7 @@ cyl(.3,.34,.1,metal,2.25,1.68,-.75);const lampStem=new THREE.Mesh(new THREE.Cyli
 // Tiny in-world note under the shelf gives a silent clue without a page overlay.
 const noteTex=canvasTexture((g,w,h)=>{g.fillStyle='#d9cbab';g.fillRect(0,0,w,h);g.fillStyle='#465147';g.font='italic 29px Georgia';g.fillText('WASD / ARROWS',18,49);g.fillStyle='#68746b';g.font='17px monospace';g.fillText('walk · drag to look',18,81)},250,110);const note=new THREE.Mesh(new THREE.PlaneGeometry(.68,.3),new THREE.MeshBasicMaterial({map:noteTex.texture,side:THREE.DoubleSide}));note.position.set(-.18,2.1,.55);scene.add(note);
 // Mouse focus, physical interactions and portfolio actions.
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let isDragging=false,lastX=0,lastY=0,dragDistance=0,yaw=.1,pitch=0,targetYaw=.1,targetPitch=0,walkX=-.7,walkZ=4.1,hover=null;const keys=new Set();
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let isDragging=false,lastX=0,lastY=0,dragDistance=0,yaw=.3,pitch=0,targetYaw=.3,targetPitch=0,walkX=-1.6,walkZ=4.1,hover=null;const keys=new Set();
 function setPointer(e){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1}
 function targetAt(e){setPointer(e);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(scene.children,true)[0];let n=hit?.object;while(n&&!n.userData.action)n=n.parent;return n||null}
 renderer.domElement.addEventListener('pointermove',e=>{const found=targetAt(e);if(found!==hover){hover=found;renderer.domElement.style.cursor=found?'pointer':(isDragging?'grabbing':'grab')}if(isDragging){const dx=e.clientX-lastX,dy=e.clientY-lastY;dragDistance+=Math.hypot(dx,dy);targetYaw=THREE.MathUtils.clamp(targetYaw+dx*.004,-Math.PI,Math.PI);targetPitch=THREE.MathUtils.clamp(targetPitch-dy*.003,-.72,.62);lastX=e.clientX;lastY=e.clientY}});
